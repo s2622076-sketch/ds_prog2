@@ -1,3 +1,4 @@
+import math
 from dataclasses import field
 
 import flet as ft
@@ -27,10 +28,16 @@ class ExtraActionButton(CalcButton):
 
 
 @ft.control
+class ScientificActionButton(CalcButton):
+    bgcolor: ft.Colors = ft.Colors.WHITE_12
+    color: ft.Colors = ft.Colors.WHITE
+
+
+@ft.control
 class CalcApp(ft.Container):
     def init(self):
         self.reset()
-        self.width = 350
+        self.width = 550
         self.bgcolor = ft.Colors.BLACK
         self.border_radius = ft.BorderRadius.all(20)
         self.padding = 20
@@ -40,6 +47,9 @@ class CalcApp(ft.Container):
                 ft.Row(controls=[self.result], alignment=ft.MainAxisAlignment.END),
                 ft.Row(
                     controls=[
+                        ScientificActionButton(
+                            content="sin", on_click=self.button_clicked
+                        ),
                         ExtraActionButton(content="AC", on_click=self.button_clicked),
                         ExtraActionButton(content="+/-", on_click=self.button_clicked),
                         ExtraActionButton(content="%", on_click=self.button_clicked),
@@ -48,6 +58,9 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ScientificActionButton(
+                            content="cos", on_click=self.button_clicked
+                        ),
                         DigitButton(content="7", on_click=self.button_clicked),
                         DigitButton(content="8", on_click=self.button_clicked),
                         DigitButton(content="9", on_click=self.button_clicked),
@@ -56,6 +69,9 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ScientificActionButton(
+                            content="tan", on_click=self.button_clicked
+                        ),
                         DigitButton(content="4", on_click=self.button_clicked),
                         DigitButton(content="5", on_click=self.button_clicked),
                         DigitButton(content="6", on_click=self.button_clicked),
@@ -64,6 +80,9 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ScientificActionButton(
+                            content="log10", on_click=self.button_clicked
+                        ),
                         DigitButton(content="1", on_click=self.button_clicked),
                         DigitButton(content="2", on_click=self.button_clicked),
                         DigitButton(content="3", on_click=self.button_clicked),
@@ -72,6 +91,9 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ScientificActionButton(
+                            content="x!", on_click=self.button_clicked
+                        ),
                         DigitButton(
                             content="0", expand=2, on_click=self.button_clicked
                         ),
@@ -119,12 +141,15 @@ class CalcApp(ft.Container):
 
         elif data in ("+/-"):
             if float(self.result.value) > 0:
-                self.result.value - "-" + str(self.result.value)
+                self.result.value = "-" + str(self.result.value)
 
             elif float(self.result.value) < 0:
                 self.result.value = str(
                     self.format_number(abs(float(self.result.value)))
                 )
+        elif data in ("sin", "cos", "tan", "log10", "x!"):
+            self.result.value = str(self.scientific(data, float(self.result.value)))
+            self.new_operand = True
 
         self.update()
 
@@ -149,6 +174,22 @@ class CalcApp(ft.Container):
                 return "Error"
             else:
                 return self.format_number(operand1 / operand2)
+
+    def scientific(self, name, value):
+        if name == "sin":
+            return self.format_number(round(math.sin(math.radians(value)), 10))
+        elif name == "cos":
+            return self.format_number(round(math.cos(math.radians(value)), 10))
+        elif name == "tan":
+            return self.format_number(round(math.tan(math.radians(value)), 10))
+        elif name == "log10":
+            if value <= 0:
+                return "Error"
+            return self.format_number(round(math.log10(value), 10))
+        elif name == "x!":
+            if value < 0 or value % 1 != 0 or value > 170:
+                return "Error"
+            return math.factorial(int(value))
 
     def reset(self):
         self.operator = "+"
